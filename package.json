@@ -1,0 +1,16 @@
+{
+  "name": "linktern",
+  "version": "0.1.0",
+  "description": "Offline local link checks and reviewable Git patches for Markdown repositories.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "bin": { "linktern": "bin/linktern.mjs" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/build.mjs",
+    "check": "node bin/linktern.mjs .",
+    "verify": "node --test && node scripts/build.mjs --check && node bin/linktern.mjs ."
+  }
+}

@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#0b2834">
+  <meta name="description" content="Check local Markdown links and review repair patches without sending your project anywhere.">
+  <title>LinkTern · Markdown link checker</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23078a80' d='M1 6l34 14L9 37l6-14z'/%3E%3Cpath fill='%23163241' d='M1 6l38 11-24 6z'/%3E%3C/svg%3E">
+  <style>:root {
+  --ink:#102e39; --soft:#536d77; --muted:#637780; --edge:#d9e2e4; --accent:#08786c;
+  --tint:#ecf9f5; --navy:#0b2936; --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  color:var(--ink);background:#f6f8f8; -webkit-font-smoothing:antialiased;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p {margin:0}
+button,input,select {font:inherit;color:inherit}
+button {display:inline-flex;justify-content:center;align-items:center;gap:8px;cursor:pointer;line-height:1.24;
+  background:white;border:1px solid #cddadd;border-radius:9px;padding:10px 15px;font-weight:600;
+  font-size:14px;transition:background .15s,color .15s,border-color .15s}
+button:hover {background:#f2f7f7;border-color:#a6babd}
+button:disabled {cursor:default;opacity:.52}
+:focus-visible {outline:3px solid #24b598;outline-offset:3px}
+[hidden] {display:none!important}
+.defs {width:0;height:0;position:absolute;overflow:hidden}
+.ico {width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap {width:min(1120px,92%);margin:auto}
+.actions,.nav,.heading,.brand,.plain,#counts,#meta,.projectTitle,.toolbar,#tabs,.search,.detailTop,.dialogHead,.label,.pager,.source,footer,footer span,.diffLine,.fixBar,.fileButton,.footActions,.okHint {display:flex;align-items:center}
+.actions {gap:12px}
+header {background:#fff;border-bottom:1px solid var(--edge)}
+.nav {height:74px;gap:22px}
+.nav .actions {margin-left:auto;gap:18px}
+.brand {gap:9px;font-size:24px;letter-spacing:-1.05px;font-weight:750}
+.subtitle {color:var(--soft);font-size:14px;line-height:21px;border-left:1px solid var(--edge);padding-left:22px}
+.plain {background:none;border-color:transparent;padding:8px;color:var(--soft)}
+.plain:hover {background:#e5eeed;border-color:transparent;color:var(--ink)}
+.primary,.primary:hover,.dark,.dark:hover {color:white;border-color:transparent}
+.primary {background:var(--accent)}
+.primary:hover {background:#056357}
+.dark {background:var(--ink)}
+.dark:hover {background:#184556}
+.hero {min-height:204px;margin:28px 0 29px;background:var(--navy);color:white;position:relative;isolation:isolate;
+  display:flex;align-items:center;border-radius:19px;overflow:hidden}
+.scene {position:absolute;top:0;right:0;width:55%;height:100%;pointer-events:none}
+.heroInfo {position:relative;z-index:1}
+.heroInfo {width:51%;padding:27px 0 29px 36px;max-width:555px}
+.projectTitle {gap:14px}
+h1 {font-size:clamp(26px,3.2vw,38px);line-height:1.18;letter-spacing:-1.35px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#sourceKind {padding:3px 10px;border:1px solid #63808b;border-radius:20px;color:#e3efee;background:#ffffff0e;white-space:nowrap;font-size:12px;font-weight:600}
+#meta {margin-top:10px;gap:10px;font-size:14px;color:#c4d6db;flex-wrap:wrap}
+#meta span,#counts span {display:inline-flex;align-items:center;gap:7px}
+#meta i {width:3px;height:3px;background:#81a0a8;border-radius:50%}
+#bar {display:flex;background:#ffac76;height:7px;border-radius:4px;margin:26px 0 11px;overflow:hidden}
+#passing {background:#61d6be;height:100%}
+#counts {gap:25px;font-weight:500;font-size:14px;color:#f2faf9}
+#counts .ico {width:17px;height:17px}
+#counts span:nth-child(1) svg {color:#66dec3}
+#counts span:nth-child(2) svg {color:#ffb482}
+#counts span:nth-child(3) svg {color:#c5dce5}
+.heading,.dialogHead,.toolbar,.detailTop,.fixBar,footer {justify-content:space-between;gap:12px}
+h2 {font-size:25px;letter-spacing:-.8px;font-weight:680;line-height:1.2}
+#stageCount {background:#ffffff26;padding:2px 6px;line-height:16px;min-width:20px;font-size:12px;border-radius:6px}
+.heading button {min-height:41px}
+.toolbar {margin:17px 0 15px}
+#tabs {gap:4px}
+.tab {padding:8px 13px;background:transparent;border-color:transparent;color:var(--soft);gap:9px}
+.badge {border-radius:6px;background:#e1e8ea;color:#52666e;padding:3px 6px;font-size:12px;font-weight:600;line-height:1.1}
+.tab[aria-pressed=true] {color:#075e56;background:#dbf2ed}
+.tab[aria-pressed=true] .badge {background:#bce5dd;color:#075e56}
+.search {width:248px;gap:8px;background:white;color:var(--muted);border:1px solid #d3dfe0;border-radius:9px;padding:8px 11px}
+.search:focus-within {border-color:var(--accent);box-shadow:0 0 0 2px #037f7112}
+input {min-width:0;padding:0;flex:1;border:none;font-size:14px;outline:none!important;background:none}
+input::placeholder {color:var(--muted)}
+kbd {border-radius:4px;padding:0 5px;color:var(--soft);font-size:12px;border:1px solid var(--edge);background:#fafbfb}
+.workspace {display:grid;grid-template-columns:39% minmax(0,1fr);min-height:375px;border-radius:15px;overflow:hidden;border:1px solid var(--edge);background:#fff;box-shadow:0 3px 7px #14353604}
+#results {border-right:1px solid var(--edge);max-height:433px;overflow:auto;overscroll-behavior:contain}
+.result {position:relative;width:100%;display:flex;align-items:center;gap:13px;background:white;text-align:left;justify-content:start;
+  padding:17px 19px;min-height:79px;border:0;border-bottom:1px solid #e5ebed;border-radius:0}
+.result:focus-visible {outline-offset:-3px}
+.result:last-child {border-bottom:0}
+.result[aria-current=true] {background:#ebf8f5;box-shadow:inset 4px 0 #109583}
+.tile {display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;font-weight:600;font-size:16px}
+.tile .ico {width:19px;height:19px}
+.case {background:#fff0da;color:#a7570a}
+.missing,.encoding,.outside {background:#ffebe8;color:#b43c34}
+.anchor {background:#eeeafa;color:#7553b6}
+.moved {background:#e3f0fc;color:#3269a5}
+.ok {color:#0c7562;background:#dcf6ed}
+.linkname {min-width:0;flex:1}
+.linkname b,.linkname small {display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.linkname b {font:600 14px/1.42 var(--mono);letter-spacing:-.28px}
+.linkname small {font-size:13px;font-weight:400;color:var(--soft);margin-top:6px}
+.result>.ico {width:17px;color:#7e989e}
+.result[aria-current=true]>.ico,.result>.staged {color:var(--accent)}
+#detail {min-width:0;padding:26px 29px}
+.label {gap:11px;font-size:19px;font-weight:650;letter-spacing:-.45px}
+.label .tile {height:30px;width:30px;font-size:15px;border-radius:8px}
+.pager {gap:6px;color:var(--soft);font-size:13px;white-space:nowrap}
+.pager span {margin-right:6px;font-variant-numeric:tabular-nums}
+.square {padding:0;width:31px;height:31px;border-radius:7px;flex:none}
+.square .ico {width:16px}
+#detail p,.dialogText {margin:16px 0;color:var(--soft);line-height:1.55;overflow-wrap:anywhere}
+.source {gap:7px;margin:20px 0 10px;font-size:13px;color:var(--soft);overflow-wrap:anywhere}
+.source .ico {width:16px}
+.source b {color:var(--ink);font-weight:600}
+.diff {font:14px/1.65 var(--mono);border:1px solid var(--edge);border-radius:10px;overflow:hidden;overflow-wrap:anywhere}
+.diffLine {align-items:flex-start;gap:13px;padding:13px 14px;background:#f4f8f8;white-space:pre-wrap}
+.diffLine code {font:inherit;min-width:0}
+.diffLine i {font-style:normal;font-weight:bold;user-select:none}
+.minus {background:#fff2f0;color:#79372e}
+.plus {background:#e9f8f1;color:#115f4c;border-top:1px solid #d7e7e4}
+.diff mark {background:#dce7e9;font-weight:bold;color:inherit;border-radius:3px}
+.minus mark {background:#ffd9d2}
+.plus mark {background:#bff0dc}
+.fixBar {margin-top:19px;flex-wrap:wrap}
+.fixBar .plain {padding-left:0;color:#1d635e}
+.fixBar .plain:hover {background:transparent;color:var(--ink)}
+.fixed {border:1px solid #b6ded6;color:#006558;background:#edfaf6}
+.empty {text-align:center;padding:45px 18px;color:var(--soft)}
+.empty .ico {width:30px;height:30px;color:var(--accent)}
+.empty h3 {font-size:18px;color:var(--ink);margin:10px auto 6px}
+footer {font-size:13px;padding:15px 0 22px;color:var(--soft)}
+footer span {gap:6px}
+footer .ico {width:15px;height:15px}
+footer button {font-size:13px}
+dialog {border:none;border-radius:18px;padding:26px 28px 28px;width:min(92%,510px);max-height:88vh;color:var(--ink);box-shadow:0 25px 75px #06212d40}
+dialog::backdrop {background:#09293488;backdrop-filter:blur(3px)}
+dialog.wide {width:min(92%,760px)}
+.dialogHead h2 {font-size:22px}
+.dialogHead .ico {width:21px;height:21px}
+.fileButton {width:100%;gap:14px;justify-content:flex-start;text-align:left;margin:11px 0;padding:15px;font-size:15px}
+.fileButton .ico {width:25px;height:25px;color:var(--accent)}
+.fileButton small {display:block;margin-top:5px;color:var(--soft);font-weight:400}
+.fileButton b {flex:1}
+.fileButton:hover {background:var(--tint);border-color:var(--accent)}
+dialog p {color:var(--soft);margin:8px 0 16px}
+dialog h3 {font-size:16px;margin-top:15px}
+dialog pre {white-space:pre-wrap;overflow-wrap:anywhere;max-height:39vh;overflow:auto;border-radius:9px;background:var(--navy);color:#dcfcf3;padding:14px;font:13px/1.5 var(--mono)}
+.footActions {flex-wrap:wrap;justify-content:flex-end;gap:8px}
+#notice {position:fixed;z-index:3;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy);color:white;padding:12px 18px;border-radius:11px;max-width:92%;box-shadow:0 4px 16px #102e3926}
+@media (max-width:940px) {
+  .heroInfo {width:57%;padding-left:24px}
+  .scene {width:49%;mask-image:linear-gradient(90deg,transparent,#000 22%)}
+  #counts {gap:15px}
+  .workspace {grid-template-columns:40% minmax(0,1fr)}
+  #detail {padding:20px}
+  .label {font-size:17px}
+  .pager span {display:none}
+  .result {padding:16px 14px;gap:9px}
+  .nav {gap:14px}
+  .subtitle {padding-left:14px}
+}
+@media (max-width:750px) {
+  .subtitle,.nav .plain .ico,.search kbd {display:none}
+  .nav {height:63px;gap:6px}
+  .brand {font-size:20px;gap:5px}
+  .brand svg {width:33px}
+  .nav .actions,.actions {gap:6px}
+  .wrap {width:93%}
+  button {font-size:13px;padding:9px 11px;gap:6px}
+  .hero {margin:16px 0 20px;min-height:163px;border-radius:14px}
+  .heroInfo {width:100%;padding:20px 18px}
+  .projectTitle {max-width:64%;gap:9px}
+  .scene {height:130px;width:51%;mask-image:linear-gradient(90deg,transparent,#000 42%),linear-gradient(#000 50%,transparent);mask-composite:intersect}
+  h1 {font-size:26px;letter-spacing:-.8px}
+  #sourceKind {font-size:11px;padding:2px 6px}
+  #meta {gap:7px;font-size:12px;margin-top:9px;max-width:66%}
+  #meta span:last-child,#meta i:last-of-type {display:none}
+  #counts {font-size:12px;gap:14px}
+  #counts .ico {width:14px;height:14px}
+  #counts span {gap:4px}
+  #bar {margin:21px 0 9px;height:6px}
+  h2 {font-size:21px}
+  .heading {align-items:flex-start;flex-wrap:wrap;gap:11px}
+  .heading h2 {line-height:35px}
+  .heading button {min-height:35px;padding:7px 10px;font-size:12px}
+  .toolbar {flex-wrap:wrap;margin:11px 0;gap:9px}
+  .tab {font-size:13px;padding:7px 10px}
+  .workspace {display:flex;flex-direction:column;min-height:auto;overflow:visible;background:none;border:0;gap:12px}
+  #results,#detail {border:1px solid var(--edge);border-radius:13px;background:white}
+  #results {display:flex;flex-direction:row;overflow:auto;scroll-snap-type:x proximity;max-height:95px}
+  #detail {padding:18px}
+  .result {width:84%;flex:none;border:0;border-right:1px solid var(--edge);min-height:72px;padding:12px;scroll-snap-align:start}
+  .result:only-child {width:100%}
+  .result>.ico:not(.staged) {display:none}
+  .label {font-size:17px}
+  .linkname b {font-size:13px}
+  .linkname small {font-size:12px}
+  .diff {font-size:13px}
+  .diffLine {padding:11px 10px;gap:8px}
+  #detail p {font-size:14px}
+  footer {gap:10px;font-size:11px}
+  footer .plain {white-space:nowrap;font-size:11px}
+  .pager span {display:inline;margin:0 2px;font-size:11px}
+  .empty {padding:18px;margin:auto}
+  .empty h3 {margin:0;font-size:14px}
+  .empty .ico {display:none}
+}
+@media (max-width:570px) {
+  .search {width:100%;padding:6px 10px}
+  input {font-size:16px}
+  .heading .actions {margin-left:auto}
+  .heading h2 {font-size:19px}
+  .heading button .ico {display:none}
+  #counts {gap:12px}
+  .scene {width:53%;height:106px}
+  dialog {padding:20px}
+  .fixBar {gap:6px}
+  .detailTop {gap:5px}
+  .label {font-size:16px;gap:7px}
+  .pager {gap:4px}
+}
+@media (max-width:400px) {
+  .nav .actions {gap:1px}
+  .heading {gap:3px}
+  .heading button {padding:7px}
+  .heading h2 {font-size:17px;letter-spacing:-.45px}
+  .pager span {display:none}
+  #counts {gap:8px;font-size:11px}
+  .heroInfo {padding:18px 13px}
+  .projectTitle {max-width:65%}
+  .brand svg {width:28px}
+  .nav button {padding:8px}
+  #detail {padding:14px}
+}
+</style>
+</head>
+<body>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="folder" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v2M3 18l2-7h17l-2.5 9H5a2 2 0 0 1-2-2Z"/></symbol>
+      <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+      <symbol id="link" viewBox="0 0 24 24"><path d="m10 13 4-4M8 9l4-4a5 5 0 0 1 7 7l-3 3M16 15l-4 4a5 5 0 0 1-7-7l3-3"/></symbol>
+      <symbol id="acro" viewBox="0 0 24 24"><path d="M10 6H4v14h14v-6M13 3h8v8M21 3l-9 9"/></symbol>
+      <symbol id="file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h5"/></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+      <symbol id="good" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+      <symbol id="alert" viewBox="0 0 24 24"><path d="M10.3 4a2 2 0 0 1 3.4 0l8.2 14a2 2 0 0 1-1.7 3H3.8a2 2 0 0 1-1.7-3zM12 9v4m0 3v.2"/></symbol>
+      <symbol id="wrench" viewBox="0 0 24 24"><path d="M20 8a6 6 0 0 1-8 6L5 21a2 2 0 0 1-3-3l7-7a6 6 0 0 1 7-8l-4 4 4 4 4-4z"/></symbol>
+      <symbol id="patch" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 9h6m-3-3v6m-3 4h6"/></symbol>
+      <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16q-1 0-1-2V5q0-2 2-2h9q2 0 2 1"/></symbol>
+      <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+      <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+      <symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+      <symbol id="left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+      <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2q3 3 9 4c0 9-2 12-9 16C5 18 3 15 3 6q6-1 9-4z"/><path d="m8 12 3 3 5-6"/></symbol>
+      <symbol id="zip" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/></symbol>
+      <symbol id="broken" viewBox="0 0 24 24"><path d="M11 6l2-2a5 5 0 0 1 7 7l-2 2m-5 5-2 2a5 5 0 0 1-7-7l2-2M7 3v3M2 6l2 2M16 18v3m3-5 3 2"/></symbol>
+      <symbol id="hash" viewBox="0 0 24 24"><path d="M10 3 6 21M18 3l-4 18M4 9h17M3 15h17"/></symbol>
+      <symbol id="moved" viewBox="0 0 24 24"><path d="M3 18h3a6 6 0 0 0 6-6 6 6 0 0 1 6-6h3m-4-4 4 4-4 4"/></symbol>
+    </defs>
+  </svg>
+  <header>
+    <div class="wrap nav">
+      <div class="brand"><svg viewBox="0 0 44 38" width="42" height="38" aria-hidden="true"><path d="M0 4 32 15 15 21Z" fill="#126968"/><path d="M0 4 15 21 12 13Z" fill="#40bda6"/><path d="M4 33 15 21 32 15 18 29Z" fill="#0b3441"/><path d="M18 29 15 21 4 33Z" fill="#18a992"/><path d="m15 21 15-13 7 4-5 3Z" fill="#0b3441"/><path d="m37 12 7 5-12-2Z" fill="#f3965d"/></svg>LinkTern</div>
+      <span class="subtitle">Markdown link checker</span>
+      <div class="actions">
+        <button id="guide" class="plain" data-icon="book">Guide</button>
+        <button id="open" class="primary" data-icon="folder">Open project</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript or use the Node.js command-line checker.</noscript>
+    <section class="hero" aria-label="Project summary">
+      <svg class="scene" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 236" preserveAspectRatio="xMaxYMid slice">
+  <defs>
+    <linearGradient id="sky" x1=".26" y1=".15" x2=".9" y2=".8"><stop stop-color="#0b2936"/><stop offset=".68" stop-color="#124855"/><stop offset="1" stop-color="#2f7877"/></linearGradient>
+    <linearGradient id="fade"><stop stop-color="#0b2936"/><stop offset="1" stop-color="#0b2936" stop-opacity="0"/></linearGradient>
+    <linearGradient id="sun" x2=".24" y2="1"><stop stop-color="#ffe4a0"/><stop offset=".7" stop-color="#ffaf72"/><stop offset="1" stop-color="#fa865e"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2=".1" y2="1"><stop stop-color="#237d80"/><stop offset="1" stop-color="#0c3445"/></linearGradient>
+    <radialGradient id="aura"><stop stop-color="#fbb360" stop-opacity=".33"/><stop offset="1" stop-color="#fbb360" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h620v236H0z"/>
+  <circle cx="420" cy="133" r="165" fill="url(#aura)"/>
+  <g fill="none" stroke="#9cd2c0" opacity=".2">
+    <circle cx="423" cy="121" r="112" stroke-dasharray="2 5"/>
+    <circle cx="423" cy="121" r="91"/>
+  </g>
+  <g fill="#b4e9d7"><circle cx="209" cy="46" r="1.6"/><circle cx="386" cy="22" r="1.1"/><circle cx="556" cy="37" r="1.5"/><circle cx="595" cy="77" r="1.3"/><circle cx="508" cy="76" r="1"/><circle cx="159" cy="105" r="1.4"/><circle cx="310" cy="127" r="1"/><circle cx="257" cy="86" r="1.3"/><path d="m524 33 1 4 4 1-4 1-1 4-1-4-4-1 4-1zm-251-9 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
+  <circle cx="423" cy="121" r="79" fill="url(#sun)"/>
+  <path d="m0 152 114-23 29 7 26-14 31 7 34-21 55 23 18-3 83 39 52-9 80-28 14 2 64-20 20 3v96H0z" fill="#307778"/>
+  <path fill="#205563" d="m132 180 69-38 13 3 42-14 39 13 11-2 69 31 73-6 52-12 31-13 16 1 57-27 16 5v83z"/>
+  <path fill="#113947" d="M0 179l157-36 48 10 36-4 23 8 20-1 56 23 115-1 58-18 16 1 33-14 15-2 43-19v64H0Z"/>
+  <path fill="url(#sea)" d="M0 178h620v58H0z"/>
+  <path fill="#ffb377" d="M358 178h132l-60 2 25 3-61-1 15-1zm19 9 91-1-26 2-17 2zm32 7 42-1-11 2-44 1zm-10 6 53-1-15 3h-22zm29 7h21l-42 2z" opacity=".96"/>
+  <path fill="none" stroke="#60b7ae" stroke-linecap="round" d="M191 183h96m50 4h18m-65 11h79m98-6h23m-247 15h71m146 0h54m-183 9h43m-174 7h78m273-35h-25m-39 35h42m-93-8h-17"/>
+  <path fill="#0e2e3c" d="m0 170 110-15 36 11 59 4 43 22 35 6-69 4 23 8 91 18 22 8H0zm490 66 61-28 16-1 26-17 27-4v50z"/>
+  <path fill="#071f2b" d="m620 163-36 7-29 17-29 6 44 4 50-14ZM40 236l72-61 64 17 27 27 75 17z"/>
+  <path fill="none" stroke="#99dcd1" stroke-dasharray="4 6" opacity=".8" d="M0 130Q132 65 193 94c64 34-26 80-32 49-7-35 105-32 163-68"/>
+  <g fill="#f5edd1"><path d="m531 93 14 1 8 6 7-8 11-3-13 8-5 8-10-8zm37-24 9 2 4 4 6-5 7-1-9 5-4 5-6-6z"/></g>
+  <!-- Flat folds of a paper tern. -->
+  <g stroke-linejoin="round" stroke-width=".65">
+    <path fill="#98d2cf" stroke="#98d2cf" d="m379 101 24-30 13-51 12 54-10 29z"/>
+    <path fill="#478d99" stroke="#478d99" d="m416 20 2 83-15-32z"/>
+    <path fill="#f5f8ec" stroke="#f5f8ec" d="m390 112-79 20-50 33 88-19z"/>
+    <path fill="#82c0c1" stroke="#82c0c1" d="m349 146-88 19 103-39z"/>
+    <path fill="#d6eeea" stroke="#d6eeea" d="m317 116-48-7-22 8 99 13z"/>
+    <path fill="#65aeb0" stroke="#65aeb0" d="m269 109 52 18 32 4-36-15z"/>
+    <path fill="#fcfbed" stroke="#fcfbed" d="m307 133 107-48 28-16 22 12-37 20-49 32z"/>
+    <path fill="#bbdedb" stroke="#bbdedb" d="m310 133 76-20 41-12-49 32z"/>
+    <path fill="#518c9e" stroke="#518c9e" d="m378 133 49-32-24 22z"/>
+    <path fill="#092937" stroke="#092937" d="m412 87 30-18 22 12-23-4-8 9z"/>
+    <path fill="#f17342" stroke="#f17342" d="m464 81 41 13-53-7z"/>
+    <path fill="#a63d27" d="m452 87 53 7-42-9z"/>
+    <circle cx="441" cy="82" r="2.8" fill="#0c2737"/>
+    <path fill="#fcfff6" stroke="#fcfff6" d="M403 109 334 97 229 22l110 23z"/>
+    <path fill="#b9e5df" stroke="#b9e5df" d="m229 22 110 23 64 64-79-50z"/>
+    <path fill="#75bfb9" stroke="#75bfb9" d="m229 22 95 37 79 50-80-35z"/>
+    <path fill="#4691a0" stroke="#4691a0" d="m323 74 80 35-69-12z"/>
+  </g>
+  <path fill="url(#fade)" d="M0 0h210v236H0z"/>
+</svg>
+
+      <div class="heroInfo">
+        <div class="projectTitle"><h1 id="projectName">harbor-kit</h1><span id="sourceKind">Demo</span></div>
+        <div id="meta"></div>
+        <div id="bar"><div id="passing"></div></div>
+        <div id="counts"></div>
+      </div>
+    </section>
+    <div class="heading">
+      <h2>Link report</h2>
+      <div class="actions">
+        <button id="report" data-icon="download">Export JSON</button>
+        <button id="review" class="dark" data-icon="patch">Review patch <span id="stageCount">0</span></button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div id="tabs" aria-label="Filter links" role="group"></div>
+      <label class="search" data-icon="search"><input id="query" type="search" placeholder="Search links or files" aria-label="Search links or files" autocomplete="off"><kbd>/</kbd></label>
+    </div>
+    <div class="workspace">
+      <div id="results" aria-label="Matching links"></div>
+      <section id="detail" aria-label="Link details" aria-live="polite"></section>
+    </div>
+    <footer><span data-icon="shield">Runs locally. Your files stay on this device.</span>
+      <button id="reset" class="plain">Reset demo</button>
+    </footer>
+  </main>
+  <dialog id="popup" aria-labelledby="dialogTitle">
+    <div class="dialogHead"><h2 id="dialogTitle"></h2><button id="closeDialog" class="square plain" data-icon="close" aria-label="Close dialog"></button></div>
+    <div id="dialogBody"></div>
+  </dialog>
+  <input hidden id="folderPicker" type="file" webkitdirectory multiple>
+  <input hidden id="zipPicker" type="file" accept=".zip,application/zip">
+  <div role="status" id="notice" hidden></div>
+  <script type="module">
+// lib/markdown.mjs
+// Extract source positions for the common single-line Markdown forms we can patch.
+// Every column is a one-based UTF-16 position in the original source line.
+const isMarkdown = path => /\.(?:md|markdown|mdx|mdown)$/i.test(path);
+
+function blankCode(line, state) {
+  const out = [];
+  let i = 0;
+  while (i < line.length) {
+    if (state.comment || line.startsWith('<!--', i)) {
+      const end = line.indexOf('-->', i + (state.comment ? 0 : 4));
+      state.comment = end < 0;
+      const stop = end < 0 ? line.length : end + 3;
+      out.push(' '.repeat(stop - i));
+      i = stop;
+    } else if (line[i] === '\\') {
+      out.push(line.slice(i, i + 2));
+      i += 2;
+    } else if (line[i] === '`') {
+      let start = i;
+      while (line[i] === '`') i++;
+      const ticks = line.slice(start, i);
+      let end = line.indexOf(ticks, i);
+      while (end !== -1 && line[end + ticks.length] === '`') {
+        end += ticks.length;
+        while (line[end] === '`') end++;
+        end = line.indexOf(ticks, end);
+      }
+      if (end < 0) out.push(ticks);
+      else {
+        i = end + ticks.length;
+        // Keep the text in headings, but hide link punctuation in code.
+        out.push(line.slice(start, i).replace(/[[\]()<>]/g, ' '));
+      }
+    } else out.push(line[i++]);
+  }
+  return out.join('');
+}
+
+function extractHeading(text) {
+  return text
+    .replace(/<[^>]+>/g, '')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/(\*+|~~|`+)(.+?)\1/g, '$2')
+    .replace(/(^|\s)_{1,2}(.+?)_{1,2}(?=$|\s)/g, '$1$2')
+    .replace(/&(?:amp|gt|lt|quot|apos|#\d+);/gi, '')
+    .trim().toLowerCase()
+    .replace(/[^\p{Letter}\p{Number}\p{Mark}\p{Connector_Punctuation} -]/gu, '')
+    .replaceAll(' ', '-');
+}
+
+function readDestination(line, start, inline) {
+  let i = start;
+  while (line[i] === ' ' || line[i] === '\t') i++;
+  const angle = line[i] === '<';
+  if (angle) i++;
+  const first = i;
+  let depth = 0;
+  for (; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '\\' && i + 1 < line.length) { i++; continue; }
+    if (angle) {
+      if (ch === '>') break;
+    } else if (/\s/.test(ch)) break;
+    else if (ch === '(') depth++;
+    else if (ch === ')') {
+      if (depth === 0) break;
+      depth--;
+    }
+  }
+  if (depth || (angle && line[i] !== '>')) return;
+  const end = i;
+  if (angle) i++;
+  if (inline && line[i] !== ')') {
+    const suffix = line.slice(i).match(/^\s+(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\([^)]*\))?\s*\)/);
+    if (!suffix) return;
+    i += suffix[0].length - 1;
+  }
+  return { first, end, stop: i };
+}
+
+function parseMarkdown(source) {
+  const links = [];
+  const anchors = new Set();
+  const generated = new Set();
+  const counts = new Map();
+  const state = { comment: false };
+  let fence = null;
+  let previous = '';
+  function heading(text) {
+    const stem = extractHeading(text);
+    let suffix = counts.get(stem) || 0;
+    let id = suffix ? stem + '-' + suffix : stem;
+    while (generated.has(id)) id = stem + '-' + ++suffix;
+    counts.set(stem, suffix);
+    generated.add(id);
+    if (id) anchors.add(id);
+  }
+  for (const [index, raw] of source.split(/\r?\n/).entries()) {
+    const line = index === 0 ? raw.replace(/^\uFEFF/, ' ') : raw;
+    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (fence) {
+      if (marker && marker[1][0] === fence[0] && marker[1].length >= fence.length && !marker[2].trim()) fence = null;
+      continue;
+    }
+    if (marker && !state.comment) { fence = marker[1]; previous = ''; continue; }
+    if (!state.comment && /^(?: {4}|\t)/.test(line)) { previous = ''; continue; }
+    const body = blankCode(line, state);
+    const hash = /^ {0,3}#{1,6}[ \t]+(.+?)\s*$/.exec(body);
+    const underline = /^ {0,3}(?:=+|-+)\s*$/.test(body);
+    if (hash) heading(hash[1].replace(/\s+#+$/, ''));
+    else if (previous && underline) heading(previous);
+    previous = (hash || underline) ? '' : body.trim();
+
+    function record(first, end, kind) {
+      const target = line.slice(first, end);
+      if (target) links.push({ target, kind, line: index + 1, column: first + 1 });
+    }
+    const ref = /^ {0,3}\[[^\]]+\]:\s*/.exec(body);
+    if (ref) {
+      const pos = readDestination(body, ref[0].length, false);
+      if (pos) record(pos.first, pos.end, 'reference');
+      continue;
+    }
+    const opens = [];
+    for (let i = 0; i < body.length; i++) {
+      if (body[i] === '\\') { i++; continue; }
+      if (body[i] === '[') opens.push(i);
+      if (body[i] === ']' && opens.length) {
+        const start = opens.pop();
+        if (body[i + 1] !== '(') continue;
+        const pos = readDestination(body, i + 2, true);
+        if (!pos) continue;
+        record(pos.first, pos.end, body[start - 1] === '!' ? 'image' : 'link');
+        i = pos.stop;
+      }
+      if (body[i] === '<') {
+        const tag = /^<(a|img|[a-z][\w-]*)\s+([^>]*)>/i.exec(body.slice(i));
+        if (!tag) continue;
+        const name = tag[1].toLowerCase();
+        for (const attr of tag[0].matchAll(/\s(href|src|id|name)\s*=\s*(["'])(.*?)\2/gi)) {
+          const key = attr[1].toLowerCase();
+          if (key === 'id' || (name === 'a' && key === 'name')) anchors.add(attr[3]);
+          if ((name === 'a' && key === 'href') || (name === 'img' && key === 'src')) {
+            const first = i + attr.index + attr[0].indexOf(attr[2]) + 1;
+            record(first, first + attr[3].length, name === 'img' ? 'image' : 'link');
+          }
+        }
+        i += tag[0].length - 1;
+      }
+    }
+  }
+  return { links, anchors };
+}
+
+// lib/scan.mjs
+const ignored = new Set(['.git', '.hg', '.svn', 'node_modules', '__MACOSX', '.venv']);
+function shouldSkip(path) {
+  return path.split('/').some(part => ignored.has(part));
+}
+
+function safeName(path) {
+  return typeof path === 'string' && !/[\u0000-\u001f\u007f\\]/.test(path) &&
+    !/^[a-z]:/i.test(path) && !path.split('/').some(s => !s || s === '.' || s === '..' || /^\.git$/i.test(s));
+}
+
+function normalize(from, path) {
+  if (!path) return from;
+  const parts = path.startsWith('/') ? [] : from.split('/').slice(0, -1);
+  for (const part of path.split('/')) {
+    if (part === '' || part === '.') continue;
+    if (part === '..') {
+      if (!parts.length) return null;
+      parts.pop();
+    } else parts.push(part);
+  }
+  return parts.join('/');
+}
+
+function urlPath(from, to, original) {
+  const dest = to ? to.split('/') : [];
+  const source = from.split('/').slice(0, -1);
+  if (original.startsWith('/')) return '/' + dest.map(encodePart).join('/');
+  while (dest.length && dest[0] === source[0]) { dest.shift(); source.shift(); }
+  const prefix = source.length ? '../'.repeat(source.length) : original.startsWith('./') ? './' : '';
+  let result = prefix + dest.map(encodePart).join('/');
+  if (original.endsWith('/') && result && !result.endsWith('/')) result += '/';
+  return result || './';
+}
+
+function encodePart(part) {
+  return encodeURIComponent(part).replace(/[()']/g, ch => '%' + ch.charCodeAt(0).toString(16).toUpperCase());
+}
+
+function addUnique(index, key, value) {
+  if (!index.has(key)) index.set(key, value);
+  else if (index.get(key) !== value) index.set(key, null);
+}
+
+// Only a single close match is offered. A tied answer is left to the author.
+function closeHeading(fragment, anchors) {
+  const needle = fragment.toLowerCase();
+  if (anchors.has(needle)) return needle;
+  if (needle.length > 112 || anchors.size > 1500) return null;
+  const threshold = needle.length >= 8 ? 2 : needle.length >= 4 ? 1 : 0;
+  let best = threshold + 1, winner = null;
+  for (const id of anchors) {
+    if (Math.abs(needle.length - id.length) > threshold) continue;
+    const words = id.toLowerCase();
+    let row = Array.from({ length: words.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= needle.length; i++) {
+      const next = [i];
+      for (let j = 1; j <= words.length; j++) {
+        next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + Number(needle[i-1] !== words[j-1]));
+      }
+      row = next;
+    }
+    const distance = row[words.length];
+    if (distance === best) winner = null;
+    else if (distance < best) { winner = id; best = distance; }
+  }
+  return winner;
+}
+
+function inspect(file, link, index) {
+  const target = link.target.replace(/\\([\\()[\] #])/g, '$1').replaceAll('&amp;', '&');
+  if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(target.trim())) return null;
+  const [, pathPart, query = '', hash = ''] = /^([^?#]*)(\?[^#]*)?(#.*)?$/.exec(target);
+  const base = { file, ...link };
+  let raw, fragment;
+  try {
+    raw = decodeURIComponent(pathPart);
+    fragment = decodeURIComponent(hash.slice(1));
+  } catch {
+    return { ...base, code: 'encoding' };
+  }
+  const path = normalize(file, raw);
+  if (path === null || raw.includes('\\') || raw.includes('\0')) return { ...base, code: 'outside' };
+  const { paths, names, lower, documents, directories } = index;
+  let found = path, code = 'ok', suggestion = null;
+  if (!paths.has(path) || (raw.endsWith('/') && !directories.has(path))) {
+    const folded = lower.get(path.toLowerCase());
+    const moved = names.get(path.split('/').at(-1).toLowerCase());
+    if (folded != null && folded !== path) {
+      found = folded;
+      code = 'case';
+    } else if (moved && moved !== path && !raw.endsWith('/') && !lower.has(path.toLowerCase())) {
+      found = moved;
+      code = 'moved';
+    } else return { ...base, code: 'missing' };
+    if (raw.endsWith('/') && !directories.has(found)) return { ...base, code: 'missing' };
+    suggestion = urlPath(file, found, pathPart) + query + hash;
+  }
+  const anchors = documents.get(found)?.anchors;
+  if (fragment && anchors && !anchors.has(fragment)) {
+    const nearest = closeHeading(fragment, anchors);
+    const dest = code === 'ok' ? pathPart : urlPath(file, found, pathPart);
+    suggestion = nearest ? dest + query + '#' + encodePart(nearest) : null;
+    code = 'anchor';
+  }
+  return { ...base, code, resolved: found, suggestion, fragmentChecked: Boolean(fragment && anchors) };
+}
+
+// Inputs are portable repository paths and UTF-8 text. A non-document only needs a name.
+function scan(files) {
+  const paths = new Set(['']);
+  const directories = new Set(['']);
+  const names = new Map(), lower = new Map(), documents = new Map();
+  for (const file of [...files.keys()].sort()) {
+    if (shouldSkip(file)) continue;
+    if (!safeName(file)) throw new Error('Unsupported path in input: ' + file);
+    paths.add(file);
+    const parts = file.split('/');
+    addUnique(names, parts.pop().toLowerCase(), file);
+    let dir = '';
+    for (const part of parts) {
+      dir = dir ? dir + '/' + part : part;
+      directories.add(dir);
+      paths.add(dir);
+    }
+    if (isMarkdown(file)) {
+      const source = files.get(file);
+      if (typeof source !== 'string') throw new Error('Missing Markdown text for ' + file);
+      documents.set(file, parseMarkdown(source));
+    }
+  }
+  for (const path of paths) addUnique(lower, path.toLowerCase(), path);
+  const index = { paths, directories, names, lower, documents };
+  const rows = [];
+  let skipped = 0, issues = 0, fixable = 0;
+  for (const [file, doc] of documents) {
+    for (const link of doc.links) {
+      const result = inspect(file, link, index);
+      if (!result) { skipped++; continue; }
+      if (result.code !== 'ok') issues++;
+      if (result.suggestion) fixable++;
+      rows.push(result);
+    }
+  }
+  return { summary: { documents: documents.size, checked: rows.length, valid: rows.length - issues,
+    issues, fixable, skipped }, rows };
+}
+
+const labels = {
+  case: 'Case mismatch',
+  moved: 'Moved file',
+  anchor: 'Missing heading',
+  missing: 'Missing file',
+  encoding: 'Invalid encoding',
+  outside: 'Invalid path',
+  ok: 'Valid link'
+};
+
+// lib/patch.mjs
+// A patch may contain several edits on one line. Validate every offset against
+// the original text so an old result cannot silently replace a different URL.
+function rewriteLine(original, rows) {
+  let right = original.length;
+  let updated = original;
+  for (const row of [...rows].sort((a, b) => b.column - a.column)) {
+    const start = row.column - 1, end = start + row.target.length;
+    if (!row.suggestion || /[\r\n]/.test(row.suggestion) || start < 0 || end > right ||
+        original.slice(start, end) !== row.target) throw new Error('The original text has changed. Scan again.');
+    updated = updated.slice(0, start) + row.suggestion + updated.slice(end);
+    right = start;
+  }
+  return updated;
+}
+
+function makePatch(files, rows) {
+  const byFile = new Map();
+  for (const row of rows) {
+    if (!row.suggestion) continue;
+    if (!safeName(row.file) || !files.has(row.file)) throw new Error('Invalid patch path');
+    if (!byFile.has(row.file)) byFile.set(row.file, new Map());
+    const changes = byFile.get(row.file), n = row.line - 1;
+    if (!changes.has(n)) changes.set(n, []);
+    changes.get(n).push(row);
+  }
+  const output = [];
+  for (const [file, changes] of byFile) {
+    const text = files.get(file);
+    const lines = text.split('\n');
+    const terminated = text.endsWith('\n');
+    if (terminated) lines.pop();
+    const ranges = [];
+    for (const i of [...changes.keys()].sort((a, b) => a - b)) {
+      if (i < 0 || i >= lines.length) throw new Error('Invalid patch line');
+      const start = Math.max(i - 3, 0), end = Math.min(i + 4, lines.length);
+      if (ranges.length && ranges.at(-1).end >= start) ranges.at(-1).end = end;
+      else ranges.push({ start, end });
+    }
+    const tab = file.includes(' ') ? '\t' : '';
+    output.push('--- a/' + file + tab, '+++ b/' + file + tab);
+    for (const { start, end } of ranges) {
+      const address = (start + 1) + ',' + (end - start);
+      output.push('@@ -' + address + ' +' + address + ' @@');
+      for (let i = start; i < end; i++) {
+        const add = value => {
+          output.push(value);
+          if (i === lines.length - 1 && !terminated) output.push('\\ No newline at end of file');
+        };
+        if (changes.has(i)) {
+          add('-' + lines[i]);
+          add('+' + rewriteLine(lines[i], changes.get(i)));
+        } else add(' ' + lines[i]);
+      }
+    }
+  }
+  return output.length ? output.join('\n') + '\n' : '';
+}
+
+// web/import.mjs
+const MAX_FILES = 30000;
+const MIB = 1024 * 1024;
+const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
+async function loadEntries(entries, stripWrapper) {
+  if (entries.length > MAX_FILES) throw new Error('This project exceeds the 30,000 file browser limit. Try the CLI.');
+  const visible = entries.filter(entry => !shouldSkip(entry.path));
+  const prefix = visible[0]?.path.split('/')[0] + '/';
+  const strip = stripWrapper && visible.every(entry => entry.path.startsWith(prefix));
+  const files = new Map();
+  let bytes = 0;
+  for (const entry of visible) {
+    const path = strip ? entry.path.slice(prefix.length) : entry.path;
+    if (!safeName(path) || files.has(path)) throw new Error('Invalid or duplicate filename in project.');
+    if (!isMarkdown(path)) { files.set(path, null); continue; }
+    bytes += entry.size;
+    if (entry.size > 2 * MIB || bytes > 24 * MIB) {
+      throw new Error('Browser limit reached. Use UTF-8 documents under 2 MiB each and 24 MiB in total.');
+    }
+    const data = await entry.read();
+    try { files.set(path, utf8.decode(data)); }
+    catch { throw new Error('Convert ' + path + ' to UTF-8 and retry.'); }
+  }
+  if (![...files.keys()].some(isMarkdown)) throw new Error('No Markdown documents found. Choose the project root.');
+  return files;
+}
+
+async function readFolder(input) {
+  const entries = Array.from(input, file => ({
+    path: file.webkitRelativePath || file.name, size: file.size, read: () => file.arrayBuffer()
+  }));
+  return loadEntries(entries, Boolean(input[0]?.webkitRelativePath));
+}
+
+async function inflate(data, expected) {
+  if (typeof DecompressionStream === 'undefined') throw new Error('Use a newer browser or open a folder instead.');
+  const reader = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const out = new Uint8Array(expected);
+  let at = 0;
+  try {
+    for (;;) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      if (at + chunk.value.length > expected) throw new Error('ZIP size mismatch.');
+      out.set(chunk.value, at);
+      at += chunk.value.length;
+    }
+  } finally { await reader.cancel(); }
+  if (at !== expected) throw new Error('Incomplete ZIP entry.');
+  return out;
+}
+
+// Classic, single-disk ZIP only. Use browser streams for raw DEFLATE. No
+// archive entry is written to disk or treated as HTML, script, or a URL.
+async function readZip(blob) {
+  if (blob.size > 64 * MIB) throw new Error('ZIP exceeds 64 MiB. Open the project folder instead.');
+  const data = new Uint8Array(await blob.arrayBuffer());
+  const view = new DataView(data.buffer);
+  const u16 = at => view.getUint16(at, true);
+  const u32 = at => view.getUint32(at, true);
+  const invalid = () => { throw new Error('Unsupported or damaged ZIP. Extract it and open the folder instead.'); };
+  let end = data.length - 22;
+  const first = Math.max(0, end - 65535);
+  while (end >= first && (u32(end) !== 0x06054b50 || end + 22 + u16(end + 20) !== data.length)) end--;
+  if (end < first || u16(end + 4) || u16(end + 6) || u16(end + 8) !== u16(end + 10)) invalid();
+  const count = u16(end + 10);
+  let pos = u32(end + 16);
+  if (count > MAX_FILES || pos + u32(end + 12) !== end) invalid();
+  const central = pos;
+  const entries = [];
+  const decoded = (start, length) => utf8.decode(data.subarray(start, start + length));
+  for (let i = 0; i < count; i++) {
+    if (pos + 46 > end || u32(pos) !== 0x02014b50) invalid();
+    const flags = u16(pos + 8), method = u16(pos + 10), crc = u32(pos + 16);
+    const packed = u32(pos + 20), size = u32(pos + 24), nameLength = u16(pos + 28);
+    const local = u32(pos + 42), type = u32(pos + 38) >>> 28;
+    const path = decoded(pos + 46, nameLength);
+    pos += 46 + nameLength + u16(pos + 30) + u16(pos + 32);
+    if (pos > end || (flags & 1)) invalid();
+    if (path.endsWith('/') || type === 10 || shouldSkip(path)) continue;
+    if (!safeName(path)) invalid();
+    entries.push({ path, size, async read() {
+      if (local + 30 > central || u32(local) !== 0x04034b50 || u16(local + 8) !== method) invalid();
+      const start = local + 30 + u16(local + 26) + u16(local + 28);
+      if (start + packed > central || decoded(local + 30, u16(local + 26)) !== path) invalid();
+      const compressed = data.subarray(start, start + packed);
+      if (method !== 0 && method !== 8) invalid();
+      const bytes = method === 8 ? await inflate(compressed, size) : compressed;
+      if (bytes.length !== size) invalid();
+      let check = -1;
+      for (const byte of bytes) {
+        check ^= byte;
+        for (let b = 0; b < 8; b++) check = (check >>> 1) ^ (check & 1 ? 0xedb88320 : 0);
+      }
+      if ((~check >>> 0) !== crc) invalid();
+      return bytes;
+    } });
+  }
+  if (pos !== end) invalid();
+  return loadEntries(entries, true);
+}
+
+// web/sample.mjs
+// A small, fictional repository. Its broken targets are intentional.
+function exampleProject() {
+  return new Map(Object.entries({
+    'README.md': `# Harbor Kit
+A practical handbook for small sailing crews.
+
+![Cover](assets/cover.png)
+
+## Getting started
+Read the [Quick start](docs/Quickstart.md) before your first sail.
+See the [packing list](docs/kit.md) and [route planner](docs/routes.md).
+Read about [signals](docs/radio.md#signals) and [crew roles](docs/crew.md).
+Keep the [safety guide](docs/safety.md) close by.
+
+## On the water
+Use the [tide table](docs/tides.md) for your departure window.
+Find the [harbor map](images/chart.svg) and [weather log](docs/weather.md).
+See [OpenStreetMap](https://www.openstreetmap.org/).`,
+    'docs/crew.md': `# Crew roles
+## Skipper
+Check the [route](routes.md) and the [weather](weather.md).
+## Lookout
+Memorize [the signals](radio.md#signals) and keep [safety gear](safety.md) ready.`,
+    'docs/kit.md': `# Packing list
+Review the [safety guide](safety.md#checklst) and [radio setup](radio.md).
+Check each item with your [skipper](crew.md#skipper).
+See the [full handbook](../README.md).`,
+    'docs/quickstart.md': `# Quick start
+Meet your [crew](crew.md), pack your [kit](kit.md) and plot a [route](routes.md).
+Watch the [orientation video](../media/briefing.mp4).
+Review [topics](../README.md#getting-started).`,
+    'docs/radio.md': `# Radio
+## Signals
+Follow the [checklist](safety.md#checklist) and alert [the crew](crew.md).
+Read [the guide](quickstart.md) before calling.
+Reference [ITU](https://www.itu.int/).`,
+    'docs/routes.md': `# Route planner
+Check [weather](weather.md) and [tides](tides.md).
+![Chart](../assets/chart.svg)
+Take a copy of the [kit list](kit.md).`,
+    'docs/safety.md': `# Safety guide
+## Checklist
+Check [radio](radio.md), [roles](crew.md), [tides](tides.md) and [gear](Kit.md).
+Return to the [handbook](../README.md).`,
+    'docs/tides.md': `# Tide table
+Plan your [route](routes.md), check [weather](weather.md).
+Consult [NOAA](https://tidesandcurrents.noaa.gov/).`,
+    'docs/weather.md': `# Weather log
+## Logs
+Confirm the [tide table](tides.md), then tell [the lookout](crew.md#lookout).
+[Home](../README.md)`,
+    'assets/chart.svg': null,
+    'assets/cover.png': null
+  }));
+}
+
+// web/app.mjs
+const $ = id => document.getElementById(id);
+const esc = value => String(value).replace(/[&<>"']/g, ch => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[ch]);
+const icon = name => `<svg class="ico" aria-hidden="true"><use href="#${name}"></use></svg>`;
+const count = (n, noun) => n + ' ' + noun + (n === 1 ? '' : 's');
+const types = { moved: 'moved', missing: 'broken', outside: 'alert', anchor: 'hash', encoding: 'alert', ok: 'good' };
+const tile = code => `<span class="tile ${code}" aria-hidden="true">${code === 'case' ? 'Aa' : icon(types[code])}</span>`;
+const descriptions = {
+  case: 'The spelling matches a file, but the capitalisation differs. This link can break on a case-sensitive system.',
+  missing: 'No file matches this path. Restore the file or look for its new location. There is no unique replacement to suggest.',
+  moved: 'There is one file with this name in a different location. Check that it’s the file you intended before adding the fix.',
+  encoding: 'This destination contains an invalid percent escape. Check the spelling or use %25 for a literal percent sign.',
+  outside: 'This path leaves the project or uses an unsupported separator. Keep the link inside the repository and use forward slashes.',
+  anchor: 'The section ID is missing from the destination document. Check for a renamed heading or a spelling error.',
+  ok: 'The local destination exists in this project.'
+};
+
+let files, report, selected, visible, tab, demo;
+let timer, loadSerial = 0;
+const staged = new Set();
+const dialog = $('popup');
+const batchSize = 100;
+let windowStart = 0;
+
+function notify(message) {
+  $('notice').textContent = message;
+  $('notice').hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => { $('notice').hidden = true; }, 3000);
+}
+
+function showDialog(title, html, wide = false) {
+  $('dialogTitle').textContent = title;
+  $('dialogBody').innerHTML = html;
+  dialog.classList.toggle('wide', wide);
+  if (!dialog.open) dialog.showModal();
+}
+
+function download(filename, type, data) {
+  const url = URL.createObjectURL(new Blob([data], { type }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+function useProject(next, title, kind) {
+  const result = scan(next);
+  files = next;
+  report = result;
+  demo = kind === 'Demo';
+  staged.clear();
+  $('query').value = '';
+  $('projectName').textContent = title;
+  $('projectName').title = title;
+  $('sourceKind').textContent = kind;
+  $('reset').textContent = demo ? 'Reset demo' : 'Clear & load demo';
+  const { documents, checked, valid, skipped, issues, fixable } = result.summary;
+  $('meta').innerHTML = [count(documents, 'Markdown file'), count(checked, 'local link'), skipped + ' external skipped']
+    .map(value => '<span>' + value + '</span>').join('<i></i>');
+  $('bar').style.background = checked ? '' : '#49636b';
+  $('passing').style.width = (checked ? valid * 100 / checked : 0) + '%';
+  $('counts').innerHTML = `<span>${icon('good')}${valid} valid</span><span>${icon('alert')}${count(issues, 'issue')}</span><span>${icon('wrench')}${fixable} fixable</span>`;
+  tab = issues ? 'Issues' : 'All';
+  filterRows();
+  dialog.close();
+}
+
+function filterRows() {
+  const query = $('query').value.toLowerCase().trim();
+  const { issues, valid, checked } = report.summary;
+  const totals = { Issues: issues, Passed: valid, All: checked };
+  $('tabs').innerHTML = Object.entries(totals).map(([key, n]) =>
+    `<button class="tab" data-tab="${key}" aria-pressed="${tab === key}">${key}<span class="badge">${n}</span></button>`).join('');
+  visible = report.rows.filter(r => {
+    if ((tab === 'Issues' && r.code === 'ok') || (tab === 'Passed' && r.code !== 'ok')) return false;
+    return !query || [r.file, r.target, r.suggestion, labels[r.code]].join(' ').toLowerCase().includes(query);
+  });
+  windowStart = selected = 0;
+  renderRows();
+  $('results').scrollTo(0, 0);
+}
+
+function renderRows() {
+  const results = $('results');
+  $('stageCount').textContent = staged.size;
+  if (!visible.length) {
+    const clean = !report.summary.issues && !$('query').value;
+    results.innerHTML = `<div class="empty">${icon(clean ? 'good' : 'search')}<h3>${clean ? 'No issues found' : 'No matching links'}</h3></div>`;
+    $('detail').innerHTML = `<div class="empty"><h3>${!report.summary.checked ? 'No local destinations' : clean ? 'Every checked link passed' : 'Try another filter'}</h3><p>${!report.summary.checked ? 'Use a project with local Markdown links or images.' : 'Select All to see every local link in this project.'}</p><button id="showAll">Show all links</button></div>`;
+    $('showAll').onclick = () => { tab = 'All'; $('query').value = ''; filterRows(); };
+    return;
+  }
+  if (selected < windowStart || selected >= windowStart + batchSize) windowStart = selected - (selected % batchSize);
+  const prior = windowStart > 0 ? `<button class="result" data-row="${windowStart - 1}">Previous links</button>` : '';
+  const after = windowStart + batchSize < visible.length ? `<button class="result" data-row="${windowStart + batchSize}">Next links</button>` : '';
+  const content = visible.slice(windowStart, windowStart + batchSize).map((row, i) => {
+    const index = i + windowStart;
+    return `<button class="result" data-row="${index}" aria-current="${index === selected}" title="${esc(labels[row.code] + ' · ' + row.target)}">
+      ${tile(row.code)}<span class="linkname"><b>${esc(row.target)}</b><small>${esc(row.file)} · Line ${row.line}</small></span>
+      ${staged.has(row) ? '<span class="staged" aria-label="In patch">' + icon('good') + '</span>' : icon('right')}</button>`;
+  }).join('');
+  results.innerHTML = prior + content + after;
+  renderDetail(visible[selected]);
+}
+
+function moveTo(index, keyboard = false) {
+  if (index < 0 || index >= visible.length) return;
+  selected = index;
+  const node = $('results').querySelector('button[aria-current="true"]');
+  if (node) node.setAttribute('aria-current', 'false');
+  if (selected < windowStart || selected >= windowStart + batchSize) renderRows();
+  else renderDetail(visible[selected]);
+  const current = $('results').querySelector(`[data-row="${index}"]`);
+  current.setAttribute('aria-current', 'true');
+  if (keyboard) current.focus({ preventScroll: true });
+  const list = $('results');
+  const rect = current.getBoundingClientRect(), parent = list.getBoundingClientRect();
+  if (rect.top < parent.top || rect.bottom > parent.bottom) list.scrollTop += rect.top - parent.top;
+  if (rect.left < parent.left || rect.right > parent.right) list.scrollLeft += rect.left - parent.left;
+}
+
+function renderDetail(row) {
+  const { code, file, target, line, column, suggestion } = row;
+  const source = files.get(file).split(/\r?\n/)[line - 1];
+  const offset = column - 1;
+  const preview = (value, symbol, cls) =>
+    `<div class="diffLine ${cls}"><i>${symbol}</i><code>${esc(source.slice(0, offset))}<mark>${esc(value)}</mark>${esc(source.slice(offset + target.length))}</code></div>`;
+  const inPatch = staged.has(row);
+  let description = descriptions[code];
+  if (code === 'ok' && row.fragmentChecked) description += ' The heading or explicit anchor also exists.';
+  if (code === 'ok' && target.includes('#') && !row.fragmentChecked) description += ' The fragment was not checked.';
+  if (code === 'anchor' && suggestion) description += ' A similar heading is available.';
+  $('detail').innerHTML = `
+    <div class="detailTop">
+      <h3 class="label">${tile(code)}${labels[code]}</h3>
+      <div class="pager"><span>${selected+1} of ${visible.length}</span>
+        <button id="prev" class="square" aria-label="Previous link" ${selected === 0 ? 'disabled' : ''}>${icon('left')}</button>
+        <button id="next" class="square" aria-label="Next link" ${selected === visible.length - 1 ? 'disabled' : ''}>${icon('right')}</button>
+      </div>
+    </div>
+    <p>${esc(description)}</p>
+    <div class="source">${icon('file')}<b>${esc(file)}</b> · Line ${line} · Col ${column}</div>
+    <div class="diff">${preview(target, suggestion ? '−' : '', suggestion ? 'minus' : '')}${suggestion ? preview(suggestion, '+', 'plus') : ''}</div>
+    <div class="fixBar">
+      <button class="plain" id="copyLink">${icon('copy')}${suggestion ? 'Copy fix' : 'Copy target'}</button>
+      ${suggestion ? `<button id="stage" class="${inPatch ? 'fixed' : 'primary'}">${icon(inPatch ? 'check' : 'plus')}${inPatch ? 'Remove from patch' : 'Add to patch'}</button>` : ''}
+    </div>`;
+  $('prev').onclick = () => moveTo(selected - 1);
+  $('next').onclick = () => moveTo(selected + 1);
+  $('copyLink').onclick = async () => {
+    const value = suggestion || target;
+    try { await navigator.clipboard.writeText(value); notify('Copied to clipboard'); }
+    catch { showDialog('Copy link', `<p>Select and copy the text below.</p><pre>${esc(value)}</pre>`); }
+  };
+  if (suggestion) $('stage').onclick = () => {
+    if (inPatch) staged.delete(row); else staged.add(row);
+    renderRows();
+    $('stage').focus({ preventScroll: true });
+    notify(inPatch ? 'Removed from patch' : 'Added to patch · ' + staged.size + (staged.size === 1 ? ' fix' : ' fixes'));
+  };
+}
+
+function reviewPatch() {
+  const patch = makePatch(files, report.rows.filter(row => staged.has(row)));
+  const available = report.summary.fixable;
+  showDialog('Review patch', `
+    <p class="dialogText">${demo ? 'This demo uses fictional files. ' : ''}${patch ? 'Check each change before applying the downloaded patch. The original files stay untouched.' : available ? 'Add individual suggestions from the report or preview all suggested changes here.' : 'No automatic suggestions for this project.'}</p>
+    ${patch ? `<pre>${esc(patch)}</pre><p>From the project root, run <code>git apply --check linktern.patch</code> before <code>git apply linktern.patch</code>.</p>` : ''}
+    <div class="footActions">
+      ${staged.size ? '<button class="plain" id="emptyPatch">Clear</button>' : ''}
+      ${staged.size < available ? `<button id="allPatch">Add all ${available} suggestions</button>` : ''}
+      ${patch ? `<button class="primary" id="downloadPatch">${icon('download')}Download patch</button>` : '<button id="back" class="primary">Back to report</button>'}
+    </div>`, true);
+  if ($('emptyPatch')) $('emptyPatch').onclick = () => { staged.clear(); renderRows(); reviewPatch(); };
+  if ($('allPatch')) $('allPatch').onclick = () => {
+    for (const row of report.rows) if (row.suggestion) staged.add(row);
+    renderRows();
+    reviewPatch();
+  };
+  if ($('downloadPatch')) $('downloadPatch').onclick = () => download('linktern.patch', 'text/plain', patch);
+  if ($('back')) $('back').onclick = () => dialog.close();
+}
+
+function openProject(error = '') {
+  showDialog('Open a project', `
+    <p class="dialogText">Select a repository root or a ZIP from GitHub. LinkTern reads Markdown and indexes filenames on this device.</p>
+    ${error ? `<p role="alert">${esc(error)}</p>` : ''}
+    <button class="fileButton" id="chooseFolder">${icon('folder')}<b>Choose folder<small>Scan the complete project directory</small></b>${icon('right')}</button>
+    <button class="fileButton" id="chooseZip">${icon('zip')}<b>Open ZIP<small>Standard ZIP archive, up to 64 MiB</small></b>${icon('right')}</button>
+    <p>${staged.size ? 'Opening another project clears the current patch.' : 'No network requests. No changes to source files.'}</p>
+    <button id="loadDemo">Try the demo</button>`);
+  $('chooseFolder').onclick = () => $('folderPicker').click();
+  $('chooseZip').onclick = () => $('zipPicker').click();
+  $('loadDemo').onclick = resetDemo;
+}
+
+async function loadProject(input, zip) {
+  const items = Array.from(input.files);
+  input.value = '';
+  if (!items.length) return;
+  const id = ++loadSerial;
+  showDialog('Checking links', '<p class="dialogText">Reading your project locally…</p>');
+  try {
+    const title = zip ? items[0].name.replace(/\.zip$/i, '') : items[0].webkitRelativePath?.split('/')[0];
+    const next = zip ? await readZip(items[0]) : await readFolder(items);
+    if (id === loadSerial && dialog.open) useProject(next, title || 'My project', zip ? 'ZIP' : 'Folder');
+  } catch (err) {
+    if (id === loadSerial && dialog.open) openProject(err.message);
+  }
+}
+
+function resetDemo() {
+  loadSerial++;
+  useProject(exampleProject(), 'harbor-kit', 'Demo');
+}
+
+for (const node of document.querySelectorAll('[data-icon]')) node.insertAdjacentHTML('afterbegin', icon(node.dataset.icon));
+$('open').onclick = () => openProject();
+$('folderPicker').onchange = event => loadProject(event.target, false);
+$('zipPicker').onchange = event => loadProject(event.target, true);
+$('report').onclick = () => download('linktern-report.json', 'application/json', JSON.stringify(report, null, 2) + '\n');
+$('review').onclick = reviewPatch;
+$('reset').onclick = () => {
+  if (!staged.size || confirm('Clear the current patch and load the demo?')) resetDemo();
+};
+$('closeDialog').onclick = () => dialog.close();
+dialog.addEventListener('close', () => { loadSerial++; });
+$('query').oninput = filterRows;
+$('tabs').onclick = event => {
+  const key = event.target.closest('button')?.dataset.tab;
+  if (key) { tab = key; filterRows(); }
+};
+$('results').onclick = event => {
+  const item = event.target.closest('button');
+  if (item) moveTo(Number(item.dataset.row), true);
+};
+document.addEventListener('keydown', event => {
+  if (dialog.open || event.metaKey || event.altKey || event.ctrlKey) return;
+  if (event.target === $('query')) {
+    if (event.key === 'Escape') { $('query').value = ''; filterRows(); $('query').blur(); }
+    return;
+  }
+  if (event.key === '/') { event.preventDefault(); $('query').focus(); }
+  if (event.key === 'j' || event.key === 'k') moveTo(selected + (event.key === 'j' ? 1 : -1), true);
+});
+$('guide').onclick = () => showDialog('Using LinkTern', `
+  <h3>1. Open the repository root</h3>
+  <p>Select a local folder or a GitHub ZIP. A browser may call this an upload. Everything is processed on your device. The sample project is fictional.</p>
+  <h3>2. Review each link</h3>
+  <p>Check file names, letter case, moved assets and Markdown heading IDs. External URLs are skipped. Custom site routes and generated headings can need manual review.</p>
+  <h3>3. Export only the changes you want</h3>
+  <p>Use Add to patch, then Review patch to inspect and download a unified diff. Use Export JSON for a complete report. Both exports can contain private paths.</p>
+  <h3>Keyboard</h3>
+  <p>Press <kbd>/</kbd> to search, <kbd>j</kbd> and <kbd>k</kbd> to move between links, or <kbd>Esc</kbd> to close this guide.</p>
+  <h3>Browser limits</h3>
+  <p>UTF-8 Markdown, 2 MiB per file, 24 MiB of text, 30,000 entries. For large repositories try the command-line checker.</p>`);
+resetDemo();
+</script>
+</body>
+</html>

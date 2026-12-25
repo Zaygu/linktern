@@ -1,0 +1,11 @@
+name: LinkTern
+description: Check local Markdown links and annotate the source lines in GitHub Actions
+branding:
+  icon: link
+  color: green
+runs:
+  using: composite
+  steps:
+    - name: Check Markdown links
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/bin/linktern.mjs" --github
