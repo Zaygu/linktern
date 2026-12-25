@@ -1,0 +1,48 @@
+<svg class="scene" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 236" preserveAspectRatio="xMaxYMid slice">
+  <defs>
+    <linearGradient id="sky" x1=".26" y1=".15" x2=".9" y2=".8"><stop stop-color="#0b2936"/><stop offset=".68" stop-color="#124855"/><stop offset="1" stop-color="#2f7877"/></linearGradient>
+    <linearGradient id="fade"><stop stop-color="#0b2936"/><stop offset="1" stop-color="#0b2936" stop-opacity="0"/></linearGradient>
+    <linearGradient id="sun" x2=".24" y2="1"><stop stop-color="#ffe4a0"/><stop offset=".7" stop-color="#ffaf72"/><stop offset="1" stop-color="#fa865e"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2=".1" y2="1"><stop stop-color="#237d80"/><stop offset="1" stop-color="#0c3445"/></linearGradient>
+    <radialGradient id="aura"><stop stop-color="#fbb360" stop-opacity=".33"/><stop offset="1" stop-color="#fbb360" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h620v236H0z"/>
+  <circle cx="420" cy="133" r="165" fill="url(#aura)"/>
+  <g fill="none" stroke="#9cd2c0" opacity=".2">
+    <circle cx="423" cy="121" r="112" stroke-dasharray="2 5"/>
+    <circle cx="423" cy="121" r="91"/>
+  </g>
+  <g fill="#b4e9d7"><circle cx="209" cy="46" r="1.6"/><circle cx="386" cy="22" r="1.1"/><circle cx="556" cy="37" r="1.5"/><circle cx="595" cy="77" r="1.3"/><circle cx="508" cy="76" r="1"/><circle cx="159" cy="105" r="1.4"/><circle cx="310" cy="127" r="1"/><circle cx="257" cy="86" r="1.3"/><path d="m524 33 1 4 4 1-4 1-1 4-1-4-4-1 4-1zm-251-9 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
+  <circle cx="423" cy="121" r="79" fill="url(#sun)"/>
+  <path d="m0 152 114-23 29 7 26-14 31 7 34-21 55 23 18-3 83 39 52-9 80-28 14 2 64-20 20 3v96H0z" fill="#307778"/>
+  <path fill="#205563" d="m132 180 69-38 13 3 42-14 39 13 11-2 69 31 73-6 52-12 31-13 16 1 57-27 16 5v83z"/>
+  <path fill="#113947" d="M0 179l157-36 48 10 36-4 23 8 20-1 56 23 115-1 58-18 16 1 33-14 15-2 43-19v64H0Z"/>
+  <path fill="url(#sea)" d="M0 178h620v58H0z"/>
+  <path fill="#ffb377" d="M358 178h132l-60 2 25 3-61-1 15-1zm19 9 91-1-26 2-17 2zm32 7 42-1-11 2-44 1zm-10 6 53-1-15 3h-22zm29 7h21l-42 2z" opacity=".96"/>
+  <path fill="none" stroke="#60b7ae" stroke-linecap="round" d="M191 183h96m50 4h18m-65 11h79m98-6h23m-247 15h71m146 0h54m-183 9h43m-174 7h78m273-35h-25m-39 35h42m-93-8h-17"/>
+  <path fill="#0e2e3c" d="m0 170 110-15 36 11 59 4 43 22 35 6-69 4 23 8 91 18 22 8H0zm490 66 61-28 16-1 26-17 27-4v50z"/>
+  <path fill="#071f2b" d="m620 163-36 7-29 17-29 6 44 4 50-14ZM40 236l72-61 64 17 27 27 75 17z"/>
+  <path fill="none" stroke="#99dcd1" stroke-dasharray="4 6" opacity=".8" d="M0 130Q132 65 193 94c64 34-26 80-32 49-7-35 105-32 163-68"/>
+  <g fill="#f5edd1"><path d="m531 93 14 1 8 6 7-8 11-3-13 8-5 8-10-8zm37-24 9 2 4 4 6-5 7-1-9 5-4 5-6-6z"/></g>
+  <!-- Flat folds of a paper tern. -->
+  <g stroke-linejoin="round" stroke-width=".65">
+    <path fill="#98d2cf" stroke="#98d2cf" d="m379 101 24-30 13-51 12 54-10 29z"/>
+    <path fill="#478d99" stroke="#478d99" d="m416 20 2 83-15-32z"/>
+    <path fill="#f5f8ec" stroke="#f5f8ec" d="m390 112-79 20-50 33 88-19z"/>
+    <path fill="#82c0c1" stroke="#82c0c1" d="m349 146-88 19 103-39z"/>
+    <path fill="#d6eeea" stroke="#d6eeea" d="m317 116-48-7-22 8 99 13z"/>
+    <path fill="#65aeb0" stroke="#65aeb0" d="m269 109 52 18 32 4-36-15z"/>
+    <path fill="#fcfbed" stroke="#fcfbed" d="m307 133 107-48 28-16 22 12-37 20-49 32z"/>
+    <path fill="#bbdedb" stroke="#bbdedb" d="m310 133 76-20 41-12-49 32z"/>
+    <path fill="#518c9e" stroke="#518c9e" d="m378 133 49-32-24 22z"/>
+    <path fill="#092937" stroke="#092937" d="m412 87 30-18 22 12-23-4-8 9z"/>
+    <path fill="#f17342" stroke="#f17342" d="m464 81 41 13-53-7z"/>
+    <path fill="#a63d27" d="m452 87 53 7-42-9z"/>
+    <circle cx="441" cy="82" r="2.8" fill="#0c2737"/>
+    <path fill="#fcfff6" stroke="#fcfff6" d="M403 109 334 97 229 22l110 23z"/>
+    <path fill="#b9e5df" stroke="#b9e5df" d="m229 22 110 23 64 64-79-50z"/>
+    <path fill="#75bfb9" stroke="#75bfb9" d="m229 22 95 37 79 50-80-35z"/>
+    <path fill="#4691a0" stroke="#4691a0" d="m323 74 80 35-69-12z"/>
+  </g>
+  <path fill="url(#fade)" d="M0 0h210v236H0z"/>
+</svg>

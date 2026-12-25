@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#0b2834">
+  <meta name="description" content="Check local Markdown links and review repair patches without sending your project anywhere.">
+  <title>LinkTern · Markdown link checker</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23078a80' d='M1 6l34 14L9 37l6-14z'/%3E%3Cpath fill='%23163241' d='M1 6l38 11-24 6z'/%3E%3C/svg%3E">
+  <style>/* STYLES */</style>
+</head>
+<body>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="folder" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v2M3 18l2-7h17l-2.5 9H5a2 2 0 0 1-2-2Z"/></symbol>
+      <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+      <symbol id="link" viewBox="0 0 24 24"><path d="m10 13 4-4M8 9l4-4a5 5 0 0 1 7 7l-3 3M16 15l-4 4a5 5 0 0 1-7-7l3-3"/></symbol>
+      <symbol id="acro" viewBox="0 0 24 24"><path d="M10 6H4v14h14v-6M13 3h8v8M21 3l-9 9"/></symbol>
+      <symbol id="file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h5"/></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+      <symbol id="good" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+      <symbol id="alert" viewBox="0 0 24 24"><path d="M10.3 4a2 2 0 0 1 3.4 0l8.2 14a2 2 0 0 1-1.7 3H3.8a2 2 0 0 1-1.7-3zM12 9v4m0 3v.2"/></symbol>
+      <symbol id="wrench" viewBox="0 0 24 24"><path d="M20 8a6 6 0 0 1-8 6L5 21a2 2 0 0 1-3-3l7-7a6 6 0 0 1 7-8l-4 4 4 4 4-4z"/></symbol>
+      <symbol id="patch" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 9h6m-3-3v6m-3 4h6"/></symbol>
+      <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16q-1 0-1-2V5q0-2 2-2h9q2 0 2 1"/></symbol>
+      <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+      <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+      <symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+      <symbol id="left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+      <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2q3 3 9 4c0 9-2 12-9 16C5 18 3 15 3 6q6-1 9-4z"/><path d="m8 12 3 3 5-6"/></symbol>
+      <symbol id="zip" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/></symbol>
+      <symbol id="broken" viewBox="0 0 24 24"><path d="M11 6l2-2a5 5 0 0 1 7 7l-2 2m-5 5-2 2a5 5 0 0 1-7-7l2-2M7 3v3M2 6l2 2M16 18v3m3-5 3 2"/></symbol>
+      <symbol id="hash" viewBox="0 0 24 24"><path d="M10 3 6 21M18 3l-4 18M4 9h17M3 15h17"/></symbol>
+      <symbol id="moved" viewBox="0 0 24 24"><path d="M3 18h3a6 6 0 0 0 6-6 6 6 0 0 1 6-6h3m-4-4 4 4-4 4"/></symbol>
+    </defs>
+  </svg>
+  <header>
+    <div class="wrap nav">
+      <div class="brand"><svg viewBox="0 0 44 38" width="42" height="38" aria-hidden="true"><path d="M0 4 32 15 15 21Z" fill="#126968"/><path d="M0 4 15 21 12 13Z" fill="#40bda6"/><path d="M4 33 15 21 32 15 18 29Z" fill="#0b3441"/><path d="M18 29 15 21 4 33Z" fill="#18a992"/><path d="m15 21 15-13 7 4-5 3Z" fill="#0b3441"/><path d="m37 12 7 5-12-2Z" fill="#f3965d"/></svg>LinkTern</div>
+      <span class="subtitle">Markdown link checker</span>
+      <div class="actions">
+        <button id="guide" class="plain" data-icon="book">Guide</button>
+        <button id="open" class="primary" data-icon="folder">Open project</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript or use the Node.js command-line checker.</noscript>
+    <section class="hero" aria-label="Project summary">
+      <!-- SCENE -->
+      <div class="heroInfo">
+        <div class="projectTitle"><h1 id="projectName">harbor-kit</h1><span id="sourceKind">Demo</span></div>
+        <div id="meta"></div>
+        <div id="bar"><div id="passing"></div></div>
+        <div id="counts"></div>
+      </div>
+    </section>
+    <div class="heading">
+      <h2>Link report</h2>
+      <div class="actions">
+        <button id="report" data-icon="download">Export JSON</button>
+        <button id="review" class="dark" data-icon="patch">Review patch <span id="stageCount">0</span></button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div id="tabs" aria-label="Filter links" role="group"></div>
+      <label class="search" data-icon="search"><input id="query" type="search" placeholder="Search links or files" aria-label="Search links or files" autocomplete="off"><kbd>/</kbd></label>
+    </div>
+    <div class="workspace">
+      <div id="results" aria-label="Matching links"></div>
+      <section id="detail" aria-label="Link details" aria-live="polite"></section>
+    </div>
+    <footer><span data-icon="shield">Runs locally. Your files stay on this device.</span>
+      <button id="reset" class="plain">Reset demo</button>
+    </footer>
+  </main>
+  <dialog id="popup" aria-labelledby="dialogTitle">
+    <div class="dialogHead"><h2 id="dialogTitle"></h2><button id="closeDialog" class="square plain" data-icon="close" aria-label="Close dialog"></button></div>
+    <div id="dialogBody"></div>
+  </dialog>
+  <input hidden id="folderPicker" type="file" webkitdirectory multiple>
+  <input hidden id="zipPicker" type="file" accept=".zip,application/zip">
+  <div role="status" id="notice" hidden></div>
+  <script type="module">/* LOGIC */</script>
+</body>
+</html>
